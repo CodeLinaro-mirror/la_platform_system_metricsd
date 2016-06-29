@@ -14,6 +14,11 @@
 
 LOCAL_PATH := $(call my-dir)
 
+# Default values for the USE flags. Override these USE flags from your product
+# by setting BRILLO_USE_* values. Note that we define local variables like
+# local_use_* to prevent leaking our default setting for other packages.
+local_use_weave := $(if $(BRILLO_USE_WEAVE),$(BRILLO_USE_WEAVE),0)
+
 metrics_cpp_extension := .cc
 libmetrics_sources := \
   c_metrics_library.cc \
@@ -64,6 +69,7 @@ metrics_CFLAGS := -Wall \
   -Werror \
   -fvisibility=default
 metrics_CPPFLAGS := -Wno-non-virtual-dtor \
+  -DUSE_WEAVE=$(local_use_weave) \
   -Wno-sign-promo \
   -Wno-strict-aliasing \
   -fvisibility=default
@@ -74,8 +80,12 @@ metrics_collector_shared_libraries := $(libmetrics_shared_libraries) \
   libbrillo-binder \
   libbrillo-http \
   libmetrics \
-  librootdev \
+  librootdev
+
+ifeq ($(local_use_weave),1)
+metrics_collector_shared_libraries += \
   libweaved
+endif  # local_use_weave == 1
 
 metrics_collector_static_libraries := libmetricscollectorservice
 
@@ -148,7 +158,7 @@ LOCAL_MODULE := metricsd_protos
 LOCAL_MODULE_CLASS := STATIC_LIBRARIES
 generated_sources_dir := $(call local-generated-sources-dir)
 LOCAL_EXPORT_C_INCLUDE_DIRS += \
-    $(generated_sources_dir)/proto/system/core/metricsd
+    $(generated_sources_dir)/proto/system/metricsd
 LOCAL_SRC_FILES :=  $(call all-proto-files-under,uploader/proto)
 include $(BUILD_STATIC_LIBRARY)
 

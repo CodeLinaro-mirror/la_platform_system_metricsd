@@ -29,8 +29,10 @@
 #include <base/time/time.h>
 #include <brillo/binder_watcher.h>
 #include <brillo/daemons/daemon.h>
+#if USE_WEAVE
 #include <libweaved/command.h>
 #include <libweaved/service.h>
+#endif  // USE_WEAVE
 #include <gtest/gtest_prod.h>  // for FRIEND_TEST
 
 #include "collectors/averaged_statistics_collector.h"
@@ -112,6 +114,7 @@ class MetricsCollector : public brillo::Daemon {
     int value;               // value from /proc/meminfo
   };
 
+#if USE_WEAVE
   // Enables metrics reporting.
   void OnEnableMetrics(std::unique_ptr<weaved::Command> command);
 
@@ -120,6 +123,7 @@ class MetricsCollector : public brillo::Daemon {
 
   // Updates the weave device state.
   void UpdateWeaveState();
+#endif  // USE WEAVE
 
   // Updates the active use time and logs time between kernel crashes.
   void ProcessKernelCrash();
@@ -215,9 +219,11 @@ class MetricsCollector : public brillo::Daemon {
   // Reads a string from a file and converts it to uint64_t.
   static bool ReadFileToUint64(const base::FilePath& path, uint64_t* value);
 
+#if USE_WEAVE
   // Callback invoked when a connection to weaved's service is established
   // over Binder interface.
   void OnWeaveServiceConnected(const std::weak_ptr<weaved::Service>& service);
+#endif  // USE_WEAVE
 
   // VARIABLES
 
@@ -275,8 +281,10 @@ class MetricsCollector : public brillo::Daemon {
   unique_ptr<DiskUsageCollector> disk_usage_collector_;
   unique_ptr<AveragedStatisticsCollector> averaged_stats_collector_;
 
+#if USE_WEAVE
   unique_ptr<weaved::Service::Subscription> weave_service_subscription_;
   std::weak_ptr<weaved::Service> service_;
+#endif  // USE_WEAVE
 
   base::WeakPtrFactory<MetricsCollector> weak_ptr_factory_{this};
 };

@@ -69,8 +69,10 @@ const int kMetricMeminfoInterval = 30;    // seconds
 const char kMeminfoFileName[] = "/proc/meminfo";
 const char kVmStatFileName[] = "/proc/vmstat";
 
+#if USE_WEAVE
 const char kWeaveComponent[] = "metrics";
 const char kWeaveTrait[] = "_metrics";
+#endif  // USE_WEAVE
 
 }  // namespace
 
@@ -231,10 +233,12 @@ int MetricsCollector::OnInit() {
   if (testing_)
     return EX_OK;
 
+#if USE_WEAVE
   weave_service_subscription_ = weaved::Service::Connect(
       brillo::MessageLoop::current(),
       base::Bind(&MetricsCollector::OnWeaveServiceConnected,
                  weak_ptr_factory_.GetWeakPtr()));
+#endif  // USE_WEAVE
 
   latest_cpu_use_microseconds_ = cpu_usage_collector_->GetCumulativeCpuUse();
   base::MessageLoop::current()->PostDelayedTask(FROM_HERE,
@@ -245,6 +249,7 @@ int MetricsCollector::OnInit() {
   return EX_OK;
 }
 
+#if USE_WEAVE
 void MetricsCollector::OnWeaveServiceConnected(
     const std::weak_ptr<weaved::Service>& service) {
   service_ = service;
@@ -309,6 +314,7 @@ void MetricsCollector::UpdateWeaveState() {
     LOG(ERROR) << "failed to update weave's state";
   }
 }
+#endif  // USE_WEAVE
 
 void MetricsCollector::ProcessUserCrash() {
   // Counts the active time up to now.
