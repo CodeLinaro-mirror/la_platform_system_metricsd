@@ -14,11 +14,6 @@
 
 LOCAL_PATH := $(call my-dir)
 
-# Default values for the USE flags. Override these USE flags from your product
-# by setting BRILLO_USE_* values. Note that we define local variables like
-# local_use_* to prevent leaking our default setting for other packages.
-local_use_weave := $(if $(BRILLO_USE_WEAVE),$(BRILLO_USE_WEAVE),0)
-
 metrics_cpp_extension := .cc
 libmetrics_sources := \
   c_metrics_library.cc \
@@ -69,7 +64,6 @@ metrics_CFLAGS := -Wall \
   -Werror \
   -fvisibility=default
 metrics_CPPFLAGS := -Wno-non-virtual-dtor \
-  -DUSE_WEAVE=$(local_use_weave) \
   -Wno-sign-promo \
   -Wno-strict-aliasing \
   -fvisibility=default
@@ -81,11 +75,6 @@ metrics_collector_shared_libraries := $(libmetrics_shared_libraries) \
   libbrillo-http \
   libmetrics \
   librootdev
-
-ifeq ($(local_use_weave),1)
-metrics_collector_shared_libraries += \
-  libweaved
-endif  # local_use_weave == 1
 
 metrics_collector_static_libraries := libmetricscollectorservice
 
@@ -231,12 +220,3 @@ ifdef BRILLO
 LOCAL_MODULE_TAGS := eng
 endif
 include $(BUILD_NATIVE_TEST)
-
-# Weave schema files
-# ========================================================
-include $(CLEAR_VARS)
-LOCAL_MODULE := metrics.json
-LOCAL_MODULE_CLASS := ETC
-LOCAL_MODULE_PATH := $(TARGET_OUT_ETC)/weaved/traits
-LOCAL_SRC_FILES := etc/weaved/traits/$(LOCAL_MODULE)
-include $(BUILD_PREBUILT)
